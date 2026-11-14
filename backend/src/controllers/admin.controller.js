@@ -18,6 +18,12 @@ const fs = require("fs");
 const path = require("path");
 const { Op, fn, col, where: sequelizeWhere } = require("sequelize");
 const sequelize = require("../config/mysql");
+const {
+  cleanString,
+  getAdminEnvCredentials,
+  syncAdminUser,
+} = require("../utils/adminAuthHelper");
+
 // GET /admin/login - Render login page
 const getLogin = (req, res) => {
   if (req.session && req.session.userId) {
@@ -38,9 +44,54 @@ const postLogin = async (req, res) => {
       return res.redirect("/admin/login");
     }
 
+    const inputEmail = cleanString(email).toLowerCase();
+    const inputPass = cleanString(password);
+
+    const adminCreds = getAdminEnvCredentials();
+    const adminEmailClean = adminCreds.email.toLowerCase();
+    const adminUserClean = adminCreds.username.toLowerCase();
+
+    const isAdminAttempt =
+      inputEmail === adminEmailClean ||
+      inputEmail === adminUserClean ||
+      inputEmail === "admin" ||
+      inputEmail === "admin@roofservice.com";
+
+    if (isAdminAttempt) {
+      if (inputPass !== adminCreds.password) {
+        req.flash("error", "Invalid credentials");
+        return res.redirect("/admin/login");
+      }
+
+      const targetEmail = adminCreds.email || "admin@roofservice.com";
+      const user = await syncAdminUser(targetEmail, adminCreds.password);
+
+      // Set session
+      req.session.userId = user.id;
+      req.session.userRole = user.role || "admin";
+      req.session.userName = user.name || "Admin User";
+
+      return req.session.save((err) => {
+        if (err) {
+          console.error("Session save error:", err);
+          req.flash("error", "An error occurred during login");
+          return res.redirect("/admin/login");
+        }
+        req.flash("success", "Login successful");
+        res.redirect("/admin/dashboard");
+      });
+    }
+
+    // Standard database lookup for non-admin attempts
     const user = await User.findOne({ where: { email, isActive: true } });
 
     if (!user) {
+      req.flash("error", "Invalid credentials");
+      return res.redirect("/admin/login");
+    }
+
+    // If account in DB is admin, reject if it didn't match active .env credentials above
+    if (user.role === "admin") {
       req.flash("error", "Invalid credentials");
       return res.redirect("/admin/login");
     }
@@ -52,26 +103,8 @@ const postLogin = async (req, res) => {
       return res.redirect("/admin/login");
     }
 
-    if (user.role !== "admin") {
-      req.flash("error", "Access denied. Admin privileges required.");
-      return res.redirect("/admin/login");
-    }
-
-    // Set session
-    req.session.userId = user.id;
-    req.session.userRole = user.role;
-    req.session.userName = user.name;
-
-    // Save session before redirect
-    req.session.save((err) => {
-      if (err) {
-        console.error("Session save error:", err);
-        req.flash("error", "An error occurred during login");
-        return res.redirect("/admin/login");
-      }
-      req.flash("success", "Login successful");
-      res.redirect("/admin/dashboard");
-    });
+    req.flash("error", "Access denied. Admin privileges required.");
+    return res.redirect("/admin/login");
   } catch (error) {
     console.error("Login error:", error);
     req.flash("error", "An error occurred during login");

@@ -5,6 +5,11 @@ const {
   sendPasswordResetEmail,
 } = require("../../services/emailService");
 const crypto = require("crypto");
+const {
+  cleanString,
+  getAdminEnvCredentials,
+  syncAdminUser,
+} = require("../utils/adminAuthHelper");
 
 const JWT_SECRET = process.env.JWT_SECRET || "roof-service-jwt-secret-123";
 
@@ -19,20 +24,74 @@ exports.login = async (req, res) => {
         .json({ success: false, message: "Email and password are required" });
     }
 
-    // For demo purposes, create user if not exists
+    const inputEmail = cleanString(email).toLowerCase();
+    const inputPass = cleanString(password);
+
+    const adminCreds = getAdminEnvCredentials();
+    const adminEmailClean = adminCreds.email.toLowerCase();
+    const adminUserClean = adminCreds.username.toLowerCase();
+
+    const isAdminAttempt =
+      inputEmail === adminEmailClean ||
+      inputEmail === adminUserClean ||
+      inputEmail === "admin" ||
+      inputEmail === "admin@roofservice.com";
+
+    if (isAdminAttempt) {
+      if (inputPass !== adminCreds.password) {
+        return res
+          .status(401)
+          .json({ success: false, message: "Invalid credentials" });
+      }
+
+      const targetEmail = adminCreds.email || "admin@roofservice.com";
+      const user = await syncAdminUser(targetEmail, adminCreds.password);
+
+      const token = jwt.sign(
+        { id: user.id, email: user.email, role: user.role || "admin" },
+        JWT_SECRET,
+        { expiresIn: "7d" },
+      );
+
+      return res.json({
+        success: true,
+        data: {
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role || "admin",
+            phone: user.phone,
+            status: user.status,
+            profilePicture: user.profilePicture,
+            deletionRequestedAt: user.deletionRequestedAt,
+          },
+          token,
+        },
+      });
+    }
+
+    // Standard database lookup for users
     let user = await User.findOne({ where: { email: email } });
 
     if (!user) {
-      // Create demo user based on email
       return res
         .status(404)
         .json({ success: false, message: "User Not Found" });
     }
+
+    // If account in DB is admin, reject if it didn't match active .env credentials above
+    if (user.role === "admin") {
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid credentials" });
+    }
+
     const isMatch = await user.comparePassword(password);
 
     if (!isMatch) {
       return res
-        .status(404)
+        .status(401)
         .json({ success: false, message: "Invalid credentials" });
     }
 
