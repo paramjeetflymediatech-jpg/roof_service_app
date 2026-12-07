@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { toast } from "react-toastify";
 import { submitLead } from "@/lib/api/leads";
 import { getServices } from "@/lib/api/service";
+import TurnstileWidget from "@/components/TurnstileWidget";
 
 export default function QuoteForm({ initialCity = "" }) {
   const router = useRouter();
@@ -21,6 +22,9 @@ export default function QuoteForm({ initialCity = "" }) {
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [services, setServices] = useState([]);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetCount, setTurnstileResetCount] = useState(0);
+  const [turnstileError, setTurnstileError] = useState("");
 
   useEffect(() => {
     if (initialCity) {
@@ -76,6 +80,13 @@ export default function QuoteForm({ initialCity = "" }) {
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const handleTurnstileTokenChange = (token) => {
+    setTurnstileToken(token);
+    if (token) {
+      setTurnstileError("");
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -100,8 +111,23 @@ export default function QuoteForm({ initialCity = "" }) {
       return;
     }
 
+    const siteKeyConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+    if (!siteKeyConfigured && process.env.NODE_ENV === "production") {
+      const msg = "Security verification is not configured. Please try again later.";
+      setTurnstileError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (siteKeyConfigured && !turnstileToken) {
+      const msg = "Please complete the security verification check.";
+      setTurnstileError(msg);
+      toast.error(msg);
+      return;
+    }
+
     try {
       setLoading(true);
+      setTurnstileError("");
 
       const formData = new FormData();
       formData.append("leadType", "quote");
@@ -115,12 +141,18 @@ export default function QuoteForm({ initialCity = "" }) {
       if (form.preferredDate)
         formData.append("preferredDate", form.preferredDate);
       formData.append("message", form.message);
+      if (turnstileToken) {
+        formData.append("turnstileToken", turnstileToken);
+      }
 
       images.forEach((image) => {
         formData.append("images", image);
       });
 
       const response = await submitLead(formData);
+
+      setTurnstileToken("");
+      setTurnstileResetCount((c) => c + 1);
 
       // Show success toast
       toast.success(response.message || "Thank you! We will contact you soon.");
@@ -129,6 +161,8 @@ export default function QuoteForm({ initialCity = "" }) {
       router.push("/thank-you");
     } catch (err) {
       console.error(err);
+      setTurnstileToken("");
+      setTurnstileResetCount((c) => c + 1);
       // Show error toast
       toast.error(
         err.response?.data?.message ||
@@ -472,6 +506,19 @@ export default function QuoteForm({ initialCity = "" }) {
                       </div>
                     ))}
                   </div>
+                )}
+              </div>
+
+              {/* Cloudflare Turnstile Verification */}
+              <div>
+                <TurnstileWidget
+                  onTokenChange={handleTurnstileTokenChange}
+                  resetSignal={turnstileResetCount}
+                />
+                {turnstileError && (
+                  <p role="status" aria-live="polite" className="mt-1.5 text-sm text-red-600">
+                    {turnstileError}
+                  </p>
                 )}
               </div>
 

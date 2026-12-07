@@ -3,6 +3,7 @@ import { useRouter } from "next/router";
 import apiClient from "../lib/apiClient";
 import LayoutShell from "../components/LayoutShell";
 import SeoHead from "../components/SeoHead";
+import TurnstileWidget from "../components/TurnstileWidget";
 import { getSeoData } from "../lib/api/seo";
 
 export async function getServerSideProps() {
@@ -29,11 +30,37 @@ export default function DataDeletion({ seoData }) {
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetCount, setTurnstileResetCount] = useState(0);
+
+  const handleTurnstileTokenChange = (token) => {
+    setTurnstileToken(token);
+    if (token && message.type === "error") {
+      setMessage({ type: "", text: "" });
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setMessage({ type: "", text: "" });
+
+    const siteKeyConfigured = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+    if (!siteKeyConfigured && process.env.NODE_ENV === "production") {
+      setMessage({
+        type: "error",
+        text: "Security verification is not configured. Please try again later.",
+      });
+      return;
+    }
+    if (siteKeyConfigured && !turnstileToken) {
+      setMessage({
+        type: "error",
+        text: "Please complete the security verification check.",
+      });
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const API_BASE_URL =
@@ -42,7 +69,7 @@ export default function DataDeletion({ seoData }) {
       const response = await fetch(`${API_BASE_URL}/data-deletion`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email }),
+        body: JSON.stringify({ name, email, turnstileToken }),
       });
 
       const data = await response.json();
@@ -68,6 +95,8 @@ export default function DataDeletion({ seoData }) {
         text: "Failed to submit request. Please try again or contact support directly.",
       });
     } finally {
+      setTurnstileToken("");
+      setTurnstileResetCount((c) => c + 1);
       setLoading(false);
     }
   };
@@ -156,6 +185,8 @@ export default function DataDeletion({ seoData }) {
 
                 {message.text && (
                   <div
+                    role="status"
+                    aria-live="polite"
                     className={`mb-6 p-4 rounded-lg ${message.type === "success"
                         ? "bg-green-50 border border-green-200 text-green-800"
                         : "bg-red-50 border border-red-200 text-red-800"
@@ -198,6 +229,12 @@ export default function DataDeletion({ seoData }) {
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent outline-none transition"
                       placeholder="Your registered email"
+                    />
+                  </div>
+                  <div>
+                    <TurnstileWidget
+                      onTokenChange={handleTurnstileTokenChange}
+                      resetSignal={turnstileResetCount}
                     />
                   </div>
                   <button
