@@ -82,15 +82,15 @@ export default function LayoutShell({ children }) {
       {/* Header & Top Bar Wrapper (Fixed) */}
       <div className="fixed top-0 left-0 right-0 z-50">
         {/* Top Bar */}
-        <div className="bg-dark-900 text-white py-2 hidden lg:block">
+        <div className="bg-dark-900 text-white py-2 hidden lg:block border-b border-amber-400/25">
           <div className="container-custom flex justify-between items-center text-sm">
             <div className="flex gap-6">
-              <a href={`tel:${COMPANY_INFO.phone}`} className="flex gap-2">
-                <HiPhone className="text-accent-500" />
+              <a href={`tel:${COMPANY_INFO.phone}`} className="flex items-center gap-2 hover:text-amber-300 transition-colors">
+                <HiPhone className="text-amber-400" />
                 {COMPANY_INFO.phone}
               </a>
-              <a href={`mailto:${COMPANY_INFO.email}`} className="flex gap-2 break-all">
-                <HiMail className="text-accent-500" />
+              <a href={`mailto:${COMPANY_INFO.email}`} className="flex items-center gap-2 break-all hover:text-amber-300 transition-colors">
+                <HiMail className="text-accent-400" />
                 {COMPANY_INFO.email}
               </a>
             </div>
@@ -116,7 +116,7 @@ export default function LayoutShell({ children }) {
 
         {/* Header */}
         <header
-          className={`transition-all duration-300 ${scrolled
+          className={`relative transition-all duration-300 border-b-2 border-primary-700/20 ${scrolled
               ? "bg-white/95 backdrop-blur-md shadow-md py-2"
               : "bg-white py-4"
             }`}
@@ -204,6 +204,29 @@ export default function LayoutShell({ children }) {
               {mobileMenuOpen ? <HiX size={30} /> : <HiMenu size={30} />}
             </button>
           </div>
+          {!pathname?.startsWith("/admin") && (
+            <div
+              aria-hidden="true"
+              className="christmas-active absolute bottom-0 left-0 right-0 flex justify-around items-center px-6 translate-y-1/2 pointer-events-none"
+            >
+              {[
+                "#dc2626", "#fbbf24", "#059669", "#dc2626",
+                "#fbbf24", "#059669", "#dc2626", "#fbbf24",
+                "#059669", "#dc2626", "#fbbf24", "#059669",
+              ].map((color, idx) => (
+                <span
+                  key={idx}
+                  className="christmas-light-bulb inline-block w-2 h-2 rounded-full"
+                  style={{
+                    backgroundColor: color,
+                    boxShadow: `0 0 6px ${color}`,
+                    "--bulb-duration": `${3.4 + (idx % 4) * 0.3}s`,
+                    "--bulb-delay": `${(idx % 5) * 0.35}s`,
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </header>
 
         {/* ✅ MOBILE MENU INSIDE FIXED WRAPPER */}
@@ -283,7 +306,7 @@ export default function LayoutShell({ children }) {
       <main className="flex-1 pt-[102px] lg:pt-[138px]">{children}</main>
 
       {/* Footer */}
-      <footer className="bg-dark-900 text-gray-300 pt-16 pb-40 lg:pb-8">
+      <footer className="bg-dark-900 text-gray-300 pt-16 pb-40 lg:pb-8 border-t-4 border-accent-600">
         <div className="container-custom">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-5 gap-12 mb-12">
             {/* Company Info */}
@@ -655,8 +678,8 @@ export default function LayoutShell({ children }) {
         {/* Phone Number */}
         <a
           href="tel:604-720-4313"
-          className="flex items-center justify-center gap-2 bg-[#ea580c] text-white px-4 py-3 rounded-lg 
-                   font-semibold shadow-lg hover:bg-black transition w-[48%]"
+          className="flex items-center justify-center gap-2 bg-accent-600 text-white px-4 py-3 rounded-lg 
+                   font-semibold shadow-lg hover:bg-primary-900 transition w-[48%]"
         >
           <HiPhone className="text-xl" />
           <span>Call Now</span>
@@ -665,8 +688,8 @@ export default function LayoutShell({ children }) {
         {/* Get a Quote */}
         <Link
           href="/contact"
-          className="flex items-center justify-center bg-black text-white px-4 py-3 rounded-lg 
-                   font-semibold shadow-lg hover:bg-[#ea580c] transition w-[48%]"
+          className="flex items-center justify-center bg-primary-900 text-white px-4 py-3 rounded-lg 
+                   font-semibold shadow-lg hover:bg-accent-600 transition w-[48%]"
         >
           Get a Quote
         </Link>

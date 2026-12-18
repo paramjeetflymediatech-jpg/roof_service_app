@@ -38,11 +38,11 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-primary-600 rounded-full;
+    @apply bg-accent-600 rounded-full;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-primary-700;
+    @apply bg-accent-700;
   }
 
   /* Container */
@@ -83,7 +83,7 @@
 
   /* Gradient Text */
   .gradient-text {
-    @apply bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-primary-700 via-accent-600 to-amber-500 bg-clip-text text-transparent;
   }
 
   /* Input Styles */

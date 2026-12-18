@@ -47,11 +47,11 @@ export default function OurProcess() {
             <div className="max-w-7xl mx-auto px-4 text-center">
 
                 {/* Heading */}
-                <p className="text-sm font-semibold tracking-widest text-[#ea580c] uppercase">
+                <p className="text-sm font-semibold tracking-widest text-accent-600 uppercase">
                     Our Process
                 </p>
                 <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mt-3">
-                    How We Deliver <span className="text-[#ea580c]">Excellence</span>
+                    How We Deliver <span className="gradient-text">Excellence</span>
                 </h2>
                 <p className="text-gray-600 max-w-2xl mx-auto mt-3 text-sm md:text-base">
                     From your initial consultation to the final quality inspection, our proven 5-step process ensures a hassle-free roofing experience.
@@ -64,10 +64,10 @@ export default function OurProcess() {
                         return (
                             <div
                                 key={item.step}
-                                className="relative group bg-[#ea580c] p-5 rounded-2xl text-center transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl flex flex-col justify-between"
+                                className="relative group bg-gradient-to-br from-primary-800 via-primary-900 to-accent-800 border border-amber-300/25 p-5 rounded-2xl text-center transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl flex flex-col justify-between"
                             >
                                 {/* Step Number Badge */}
-                                <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-9 h-9 bg-black text-white border-2 border-white rounded-full flex items-center justify-center font-bold text-sm shadow-lg z-20">
+                                <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-9 h-9 bg-accent-600 text-white border-2 border-amber-300 rounded-full flex items-center justify-center font-bold text-sm shadow-lg z-20">
                                     {item.step}
                                 </div>
 
@@ -85,7 +85,7 @@ export default function OurProcess() {
 
                                         {/* Floating Icon inside Image */}
                                         <div className="absolute bottom-2 right-2 w-8 h-8 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md">
-                                            <Icon size={16} className="text-[#ea580c]" />
+                                            <Icon size={16} className="text-accent-600" />
                                         </div>
                                     </div>
 
