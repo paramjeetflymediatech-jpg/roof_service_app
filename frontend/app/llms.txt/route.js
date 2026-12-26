@@ -1,11 +1,13 @@
 import { getBlogs } from '@/lib/api/blog';
 import { getServices } from '@/lib/api/service';
 
-const BASE_URL = process.env.NEXT_FRONTEND_BASE_URL;
+const BASE_URL = (process.env.NEXT_FRONTEND_BASE_URL || 'https://mainstreet-roofing.ca')
+  .replace(/\/+$/, '')
+  .replace('://www.', '://');
 
 export async function GET() {
-  let content = `# Mainstreet Roofing Solutions\n\n`;
-  content += `Welcome to Mainstreet Roofing LTD - Premium Roofing Solutions. We are a family-run business with over 20 years of experience serving Accrington, Burnley, Hyndburn, Blackburn, and surrounding areas.\n\n`;
+  let content = `# Mainstreet Roofing Ltd\n\n`;
+  content += `Mainstreet Roofing Ltd is a licensed, bonded, and insured roofing contractor in Surrey, BC (9380 124 St, Surrey, BC V3V 4S4). BBB A+ Accredited (since July 2025) and WorkSafeBC covered, serving Surrey, Vancouver, Burnaby, Langley, Richmond, Delta, and the Lower Mainland.\n\n`;
 
   try {
     const servicesData = await getServices();

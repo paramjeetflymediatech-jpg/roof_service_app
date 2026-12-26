@@ -7,22 +7,26 @@ import QuoteForm from "@/components/QuoteForm";
 import Faq from "@/components/Faq";
 import apiClient from "@/lib/apiClient";
 import { getSeoData } from "@/lib/api/seo";
+import { TRUST_CREDENTIALS } from "@/lib/constants";
 import { HiLocationMarker, HiPhone, HiChevronRight, HiCheckCircle } from "react-icons/hi";
 
 
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, res }) {
   const { locationSlug } = params;
+  res?.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
 
   try {
-    // Fetch location and services dynamically
-    const [locationResponse, servicesResponse] = await Promise.all([
+    // Fetch location, services, and all locations dynamically
+    const [locationResponse, servicesResponse, allLocationsResponse] = await Promise.all([
       apiClient.get(`/locations/slug/${locationSlug}`).catch(() => null),
       apiClient.get("/services/location-services?limit=100").catch(() => null),
+      apiClient.get("/locations?limit=100").catch(() => null),
     ]);
 
     const location = locationResponse?.data || null;
     const services = servicesResponse?.data?.items || [];
+    const allLocations = allLocationsResponse?.data?.items || [];
 
     if (!location) {
       return {
@@ -84,6 +88,7 @@ export async function getServerSideProps({ params }) {
           neighborhoods,
         },
         services,
+        allLocations: allLocations.filter((loc) => loc?.slug && loc.slug !== locationSlug),
         seoData,
       },
     };
@@ -95,7 +100,7 @@ export async function getServerSideProps({ params }) {
   }
 }
 
-export default function LocationDetailPage({ location, services = [], seoData }) {
+export default function LocationDetailPage({ location, services = [], allLocations = [], seoData }) {
   // Filter services associated with this location. If a service has no locationIds, it's considered global.
   const filteredServices = services.filter((service) => {
     if (!service.locationIds || !Array.isArray(service.locationIds) || service.locationIds.length === 0) {
@@ -148,11 +153,7 @@ export default function LocationDetailPage({ location, services = [], seoData })
         <div className="absolute inset-0 bg-gradient-to-t from-dark-900/90 via-dark-900/50 to-transparent"></div>
 
         <div className="relative z-10 container-custom px-4 text-center text-white">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
+          <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-accent-600/90 text-white rounded-full text-xs font-semibold mb-4 tracking-wider uppercase">
               <HiLocationMarker />
               <span>Lower Mainland Service Area</span>
@@ -163,7 +164,7 @@ export default function LocationDetailPage({ location, services = [], seoData })
             <p className="text-lg md:text-xl text-gray-200 max-w-2xl mx-auto">
               Professional residential & commercial roofing solutions tailored for {location.name} properties.
             </p>
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -186,33 +187,31 @@ export default function LocationDetailPage({ location, services = [], seoData })
       <section className="py-16 bg-white">
         <div className="container-custom px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="space-y-6"
-            >
-              <span className="text-sm font-semibold uppercase tracking-wider text-accent-600">Why Mainstreet Roofing?</span>
+            <div className="space-y-6">
+              <span className="text-sm font-semibold uppercase tracking-wider text-accent-600">Why Mainstreet Roofing Ltd?</span>
               <h2 className="text-3xl md:text-4xl font-bold text-gray-900 font-heading">
                 Top-Tier Roofing Contractors in {location.name}
               </h2>
               <p className="text-gray-600 leading-relaxed text-lg">
-                At Mainstreet Roofing, we provide expert roofing repair, reroofing, and installation services to homeowners and commercial property managers in {location.name}. Our local crews understand the unique weather patterns of BC, ensuring your roof is built to withstand heavy rains, wind, and snow.
+                At Mainstreet Roofing Ltd, we provide expert roofing repair, roof replacement, and installation services to homeowners and commercial property managers in {location.name}. Our local crews understand the unique weather patterns of BC, ensuring your roof is built to withstand heavy rains, wind, and snow.
               </p>
               
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <HiCheckCircle className="text-accent-500 text-2xl shrink-0" />
-                  <span className="text-gray-800 font-medium">Licensed, Bonded, and Fully Insured ($5M Liability)</span>
+                  <span className="text-gray-800 font-medium">Licensed, Bonded &amp; Insured ({TRUST_CREDENTIALS.insurance})</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <HiCheckCircle className="text-accent-500 text-2xl shrink-0" />
-                  <span className="text-gray-800 font-medium">Over 5 Years of Local Lower Mainland Experience</span>
+                  <span className="text-gray-800 font-medium">{TRUST_CREDENTIALS.worksafeNote}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <HiCheckCircle className="text-accent-500 text-2xl shrink-0" />
-                  <span className="text-gray-800 font-medium">Premium Warranties on Both Labor and Materials</span>
+                  <span className="text-gray-800 font-medium">BBB {TRUST_CREDENTIALS.bbbRating} Accredited (since {TRUST_CREDENTIALS.bbbAccreditedSince}) &amp; {TRUST_CREDENTIALS.prosGradeRating}★ ProsGrade ({TRUST_CREDENTIALS.prosGradeReviewsCount} Reviews)</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <HiCheckCircle className="text-accent-500 text-2xl shrink-0" />
+                  <span className="text-gray-800 font-medium">{TRUST_CREDENTIALS.warrantySummary}</span>
                 </div>
               </div>
 
@@ -232,7 +231,7 @@ export default function LocationDetailPage({ location, services = [], seoData })
                   </div>
                 </div>
               )}
-            </motion.div>
+            </div>
 
             {/* Local image illustration / visual card */}
             {location.image && (
@@ -323,6 +322,36 @@ export default function LocationDetailPage({ location, services = [], seoData })
           </div>
         </div>
       </section>
+
+      {/* Nearby Cities Cross-Links */}
+      {allLocations.length > 0 && (
+        <section className="py-12 bg-gray-50 border-t border-gray-200">
+          <div className="container-custom px-4">
+            <h2 className="text-2xl font-bold text-gray-900 font-heading mb-6">
+              Nearby Service Areas We Cover
+            </h2>
+            <div className="flex flex-wrap gap-2.5">
+              {allLocations.slice(0, 12).map((other) => (
+                <Link
+                  key={other.id || other.slug}
+                  href={`/locations/${other.slug}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-gray-200 hover:border-primary-500 hover:text-primary-700 text-sm font-medium text-gray-700 transition-colors"
+                >
+                  <HiLocationMarker className="text-accent-600" />
+                  <span>{other.name}, BC</span>
+                </Link>
+              ))}
+              <Link
+                href="/locations"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-50 border border-primary-200 text-primary-700 text-sm font-semibold hover:bg-primary-100 transition-colors"
+              >
+                <span>View All Service Areas</span>
+                <HiChevronRight />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Localized FAQ Section */}
       <Faq

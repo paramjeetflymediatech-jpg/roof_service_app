@@ -2,31 +2,45 @@ import { getBlogs } from '@/lib/api/blog';
 import { getServices, getAllLocationServices } from '@/lib/api/service';
 import { getLocations } from '@/lib/api/location';
 
-const BASE_URL = process.env.NEXT_FRONTEND_BASE_URL;
-console.log(BASE_URL, "HOST_URL");
+const RAW_BASE_URL = process.env.NEXT_FRONTEND_BASE_URL || 'https://mainstreet-roofing.ca';
+const BASE_URL = RAW_BASE_URL.replace(/\/+$/, '').replace('://www.', '://');
+const STATIC_LAST_MODIFIED = new Date('2026-12-26T00:00:00.000Z');
 
 export default async function sitemap() {
-  // Static routes
+  // Static indexable routes (excludes /thank-you, unlinked leftover pages, and redirected routes)
   const staticRoutes = [
     '',
     '/about',
     '/services',
+    '/locations',
     '/blogs',
     '/gallery',
     '/contact',
     '/privacy_policy',
-    '/products',
-    '/projects',
-    '/solar',
-    '/thank-you',
     '/data-deletion',
-    '/locations'
   ].map((route) => ({
     url: `${BASE_URL}${route}`,
-    lastModified: new Date(),
+    lastModified: STATIC_LAST_MODIFIED,
     changeFrequency: 'monthly',
     priority: route === '' ? 1 : 0.8,
   }));
+
+  // Dynamic routes - City Locations (/locations/[locationSlug])
+  let locationRoutes = [];
+  try {
+    const locationsData = await getLocations({ limit: 100 });
+    const locations = locationsData?.items || locationsData?.data || [];
+    locationRoutes = locations
+      .filter((loc) => loc?.slug)
+      .map((loc) => ({
+        url: `${BASE_URL}/locations/${loc.slug}`,
+        lastModified: new Date(loc.updatedAt || loc.createdAt || STATIC_LAST_MODIFIED),
+        changeFrequency: 'monthly',
+        priority: 0.75,
+      }));
+  } catch (error) {
+    console.error('Error fetching locations for sitemap:', error);
+  }
 
   // Dynamic routes - Blogs
   let blogRoutes = [];
@@ -35,7 +49,7 @@ export default async function sitemap() {
     const blogs = blogsData?.data || [];
     blogRoutes = blogs.map((blog) => ({
       url: `${BASE_URL}/blogs/${blog.slug}`,
-      lastModified: new Date(blog.updatedAt || blog.createdAt || new Date()),
+      lastModified: new Date(blog.updatedAt || blog.createdAt || STATIC_LAST_MODIFIED),
       changeFrequency: 'weekly',
       priority: 0.6,
     }));
@@ -50,7 +64,7 @@ export default async function sitemap() {
     const services = servicesData?.items || [];
     serviceRoutes = services.map((service) => ({
       url: `${BASE_URL}/services/${service.slug}`,
-      lastModified: new Date(service.updatedAt || service.createdAt || new Date()),
+      lastModified: new Date(service.updatedAt || service.createdAt || STATIC_LAST_MODIFIED),
       changeFrequency: 'weekly',
       priority: 0.7,
     }));
@@ -65,7 +79,7 @@ export default async function sitemap() {
     const locationServices = locationServicesData?.items || [];
     locationServiceRoutes = locationServices.map((locationService) => ({
       url: `${BASE_URL}/services/${locationService.slug}`,
-      lastModified: new Date(locationService.updatedAt || locationService.createdAt || new Date()),
+      lastModified: new Date(locationService.updatedAt || locationService.createdAt || STATIC_LAST_MODIFIED),
       changeFrequency: 'weekly',
       priority: 0.6,
     }));
@@ -75,6 +89,7 @@ export default async function sitemap() {
 
   return [
     ...staticRoutes,
+    ...locationRoutes,
     ...blogRoutes,
     ...serviceRoutes,
     ...locationServiceRoutes,

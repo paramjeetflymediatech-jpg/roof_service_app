@@ -8,7 +8,8 @@ import apiClient from "@/lib/apiClient";
 import SeoHead from "@/components/SeoHead";
 import { getSeoData } from "@/lib/api/seo";
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
+  res?.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
   try {
     const [seoResponse, servicesResponse] = await Promise.all([
       getSeoData("services"),

@@ -8,18 +8,25 @@ import SeoHead from "@/components/SeoHead";
 import { getSeoData } from '@/lib/api/seo';
 
 export async function getServerSideProps() {
+    const noindexFallback = {
+        pageTitle: 'Thank You | Mainstreet Roofing Ltd',
+        metaDescription: 'Thank you for requesting a roofing quote from Mainstreet Roofing Ltd in Surrey, BC.',
+        metaRobots: 'noindex, nofollow',
+    };
     try {
         const data = await getSeoData('thank-you');
         return {
             props: {
-                seoData: data.success ? data.data : null,
+                seoData: data.success && data.data
+                    ? { ...data.data, pageTitle: data.data.pageTitle || noindexFallback.pageTitle, metaRobots: 'noindex, nofollow' }
+                    : noindexFallback,
             },
         };
     } catch (error) {
         console.error('Error fetching Thank You SEO data:', error);
         return {
             props: {
-                seoData: null,
+                seoData: noindexFallback,
             },
         };
     }

@@ -5,8 +5,10 @@ import { toast } from "react-toastify";
 import { submitLead } from "@/lib/api/leads";
 import { getServices } from "@/lib/api/service";
 import TurnstileWidget from "@/components/TurnstileWidget";
+import { TRUST_CREDENTIALS } from "@/lib/constants";
 
-export default function QuoteForm({ initialCity = "" }) {
+export default function QuoteForm({ initialCity = "", headingAs = "h2" }) {
+  const HeadingTag = headingAs === "h1" ? "h1" : "h2";
   const router = useRouter();
   const fileInputRef = useRef(null);
   const [form, setForm] = useState({
@@ -187,12 +189,15 @@ export default function QuoteForm({ initialCity = "" }) {
             className="space-y-8"
           >
             <div>
-              <h2 className="text-2xl md:text-4xl font-bold mb-4 text-gray-900 uppercase tracking-wider text-center md:text-left">
+              <HeadingTag className="text-2xl md:text-4xl font-bold mb-4 text-gray-900 uppercase tracking-wider text-center md:text-left">
                 GET A <span className="gradient-text">QUOTE</span>
-              </h2>
-              <p className="text-base md:text-xl text-gray-600 mb-8 text-center md:text-left">
+              </HeadingTag>
+              <p className="text-base md:text-xl text-gray-600 mb-4 text-center md:text-left">
                 Fill out the form below and we will get back to you with a free
                 quote.
+              </p>
+              <p className="text-xs sm:text-sm font-medium text-primary-700 bg-primary-50 border border-primary-100 rounded-lg px-3 py-2 mb-8 text-center md:text-left">
+                BBB {TRUST_CREDENTIALS.bbbRating} Accredited • {TRUST_CREDENTIALS.worksafeNote} • {TRUST_CREDENTIALS.warrantySummary}
               </p>
 
               <div className="space-y-6">

@@ -9,7 +9,8 @@ import SeoHead from '@/components/SeoHead';
 import { getBlogBySlug } from '@/lib/api/blog';
 import { getImageUrl } from '@/lib/imageHelper';
 
-export async function getServerSideProps({ params }) {
+export async function getServerSideProps({ params, res }) {
+    res?.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
     const { slug } = params;
     const data = await getBlogBySlug(slug);
 
@@ -19,8 +20,37 @@ export async function getServerSideProps({ params }) {
         };
     }
 
-    // Transform blog data to SEO format
     const blog = data.data;
+    const canonicalFallback = `https://mainstreet-roofing.ca/blogs/${blog.slug}`;
+    const rawAuthor = (blog.author || '').trim();
+    const displayAuthor =
+        !rawAuthor || /^admin(\s+author)?$/i.test(rawAuthor)
+            ? 'Manpreet Singh, Senior Roofing Specialist'
+            : rawAuthor;
+
+    const blogSchema = blog.schemaMarkup || JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: blog.title,
+        description: blog.metaDescription || blog.excerpt || '',
+        image: getImageUrl(blog.ogImage || blog.image) || undefined,
+        datePublished: blog.createdAt,
+        dateModified: blog.updatedAt || blog.createdAt,
+        author: {
+            '@type': 'Person',
+            name: displayAuthor,
+        },
+        publisher: {
+            '@type': 'Organization',
+            name: 'Mainstreet Roofing Ltd',
+            url: 'https://mainstreet-roofing.ca',
+        },
+        mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': blog.canonicalUrl || canonicalFallback,
+        },
+    });
+
     const seoData = {
         pageTitle: blog.metaTitle || blog.title || null,
         metaDescription: blog.metaDescription || blog.excerpt || null,
@@ -28,15 +58,15 @@ export async function getServerSideProps({ params }) {
         ogTitle: blog.ogTitle || blog.metaTitle || blog.title || null,
         ogDescription: blog.ogDescription || blog.metaDescription || blog.excerpt || null,
         ogImage: getImageUrl(blog.ogImage || blog.image) || null,
-        canonicalUrl: blog.canonicalUrl || null,
-        schemaMarkup: blog.schemaMarkup || null,
+        canonicalUrl: blog.canonicalUrl || canonicalFallback,
+        schemaMarkup: blogSchema,
         googleAnalyticsId: blog.googleAnalyticsId || null,
         googleTagManagerId: blog.googleTagManagerId || null
     };
 
     return {
         props: {
-            blog,
+            blog: { ...blog, displayAuthor },
             seoData,
         },
     };
@@ -76,8 +106,8 @@ export default function BlogPost({ blog, seoData }) {
                                 </svg>
                             </div>
                             <div>
-                                <p className="font-medium text-gray-900">{blog.author || 'Mainstreet Roofing'}</p>
-                                <p>Author</p>
+                                <p className="font-medium text-gray-900">{blog.displayAuthor || 'Manpreet Singh, Senior Roofing Specialist'}</p>
+                                <p>Mainstreet Roofing Ltd (Surrey, BC)</p>
                             </div>
                         </div>
                         <div className="hidden sm:block h-8 w-px bg-gray-200"></div>
@@ -120,6 +150,39 @@ export default function BlogPost({ blog, seoData }) {
                         className="prose prose-base md:prose-lg lg:prose-xl prose-indigo mx-auto text-gray-700 break-words"
                         dangerouslySetInnerHTML={{ __html: blog.content.replace(/\n/g, '<br />') }}
                     />
+
+                    {/* Contextual Service Links */}
+                    <div className="mt-12 p-6 bg-gray-50 rounded-2xl border border-gray-200">
+                        <h2 className="text-lg font-bold text-gray-900 mb-2">
+                            Need Professional Roofing Help in Surrey &amp; the Lower Mainland?
+                        </h2>
+                        <p className="text-sm text-gray-600 mb-4">
+                            Explore our core roofing services or request a free on-site inspection from Mainstreet Roofing Ltd:
+                        </p>
+                        <div className="flex flex-wrap gap-2.5 text-sm">
+                            <Link href="/services/leak-repair" className="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-primary-700 hover:border-primary-500">
+                                Roof Leak Repair
+                            </Link>
+                            <Link href="/services/rain-storm-damage" className="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-primary-700 hover:border-primary-500">
+                                Storm Damage Repair
+                            </Link>
+                            <Link href="/services/reroofs" className="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-primary-700 hover:border-primary-500">
+                                Roof Replacement
+                            </Link>
+                            <Link href="/services/metal-roofing" className="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-primary-700 hover:border-primary-500">
+                                Metal Roofing
+                            </Link>
+                            <Link href="/services/torch-on" className="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-primary-700 hover:border-primary-500">
+                                Torch-On Flat Roofing
+                            </Link>
+                            <Link href="/locations" className="px-3 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-primary-700 hover:border-primary-500">
+                                Service Locations
+                            </Link>
+                            <Link href="/contact" className="px-3 py-1.5 bg-accent-600 text-white rounded-lg font-semibold hover:bg-accent-700">
+                                Request Free Quote
+                            </Link>
+                        </div>
+                    </div>
 
                     {/* Share / Tags Footer */}
                     <div className="mt-12 md:mt-16 pt-8 border-t border-gray-200 flex justify-between items-center">

@@ -321,7 +321,7 @@ export default function LayoutShell({ children }) {
                 {COMPANY_INFO.tagline ||
                   "Quality materials designed to protect your investment for decades."}
               </p>
-              <div className="flex justify-center md:justify-start pt-2">
+              <div className="flex flex-col items-center md:items-start pt-2 gap-2">
                 <a
                   href="https://www.bbb.org/ca/bc/surrey/profile/roofing-contractors/mainstreet-roofing-ltd-0037-2436326/customer-reviews"
                   target="_blank"
@@ -330,12 +330,15 @@ export default function LayoutShell({ children }) {
                 >
                   <Image
                     src="/BBB23.png"
-                    alt="Better Business Bureau"
+                    alt="Better Business Bureau A+ Accredited Business - Mainstreet Roofing Ltd"
                     width={250}
                     height={100}
                     className="w-full h-auto object-contain"
                   />
                 </a>
+                <p className="text-xs text-amber-300 font-semibold text-center md:text-left">
+                  BBB A+ Accredited (Since July 2025) • WorkSafeBC Covered • $5M Liability
+                </p>
               </div>
             </div>
 

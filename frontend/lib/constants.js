@@ -1,12 +1,24 @@
 // Company Information
 export const COMPANY_INFO = {
-    name: 'Mainstreet Roofing Ltd Services',
-    tagline: 'Mainstreet Roofing offers expert roofing solutions with top-quality materials and craftsmanship. From installations to repairs, we ensure durability and customer satisfaction for residential and commercial projects.',
+    name: 'Mainstreet Roofing Ltd',
+    tagline: 'Mainstreet Roofing Ltd offers expert roofing solutions with top-quality materials and craftsmanship in Surrey, BC and the Lower Mainland. From installations to repairs, we ensure durability and customer satisfaction for residential and commercial projects.',
     phone: '604-720-4313',
     email: 'mainstreetroofing604@gmail.com',
     address: '9380 124 St, Surrey, BC V3V 4S4',
     hours: 'Mon-Fri: 8AM-6PM, Sat: 9AM-4PM',
     emergency: '24/7 Emergency Services Available',
+};
+
+// Verified Trust Credentials
+export const TRUST_CREDENTIALS = {
+    bbbRating: 'A+',
+    bbbAccreditedSince: 'July 2025',
+    bbbUrl: 'https://www.bbb.org/ca/bc/surrey/profile/roofing-contractors/mainstreet-roofing-ltd-0037-2436326/customer-reviews',
+    prosGradeRating: '5.0',
+    prosGradeReviewsCount: 11,
+    insurance: '$5M Commercial Liability Insurance',
+    worksafeNote: 'WorkSafeBC Covered & Licensed BC Contractor',
+    warrantySummary: '10-Year Workmanship Warranty & Manufacturer Material Warranties',
 };
 
 // Social Media Links
@@ -237,12 +249,12 @@ export const TESTIMONIALS = [
     },
 ];
 
-// Stats/Counters
+// Stats/Counters (verified credentials)
 export const STATS = [
-    { label: 'Years in Business', value: 5, suffix: '+' },
-    { label: 'Projects Completed', value: 4000, suffix: '+' },
-    { label: 'Happy Customers', value: 500, suffix: '+' },
-    { label: 'Expert Technicians', value: 50, suffix: '+' },
+    { label: 'Founded in Surrey, BC', value: 2022, suffix: '' },
+    { label: 'ProsGrade 5.0★ Reviews', value: 11, suffix: '' },
+    { label: 'Workmanship Warranty (Yrs)', value: 10, suffix: '' },
+    { label: 'Satisfaction Guarantee', value: 100, suffix: '%' },
 ];
 
 // Navigation Links
@@ -265,7 +277,7 @@ export const SERVICES_DROPDOWN = [
     { label: 'Metal Roofing', href: '/services/metal-roofing', icon: '⚙️' },
     { label: 'Wall Metals', href: '/services/wall-metals', icon: '🧱' },
     { label: 'Torch On', href: '/services/torch-on', icon: '🔥' },
-    { label: 'EPDM', href: '/services/epdm', icon: '📋' },
+    { label: 'EPDM', href: '/services/epdm-roofing', icon: '📋' },
     { label: 'Metal Gutters and Downspouts', href: '/services/metal-gutters-downspouts', icon: '💧' },
     { label: 'Leak Repair', href: '/services/leak-repair', icon: '🔧' },
     { label: 'Tile and Slate Roofing', href: '/services/tile-slate-roofing', icon: '🏠' },
@@ -292,7 +304,7 @@ export const FAQS = [
     {
         id: 1,
         question: 'Is a roof inspection necessary every year?',
-        answer: 'Yes, inspecting your roof’s conditions once a year is essential in order to address the potential damage at an accurate time. Make sure to look for the fracking, granules in gutters and water leakage while inspecting your roof’s condition.',
+        answer: 'Yes, inspecting your roof’s conditions once a year is essential in order to address the potential damage at an accurate time. Make sure to look for cracking, granules in gutters and water leakage while inspecting your roof’s condition.',
     },
     {
         id: 2,

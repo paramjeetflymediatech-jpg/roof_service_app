@@ -9,7 +9,8 @@ import { useState, useCallback, useEffect } from "react";
 import SeoHead from "@/components/SeoHead";
 import { getSeoData } from "@/lib/api/seo";
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
+  res?.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
   try {
     const data = await getSeoData("gallery");
     return {
@@ -223,12 +224,12 @@ export default function GalleryPage({ seoData }) {
             )}
           </AnimatePresence>
 
-          {/* Stats Section */}
+          {/* Verified Credentials Section */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 my-20">
             {[
-              { number: "500+", label: "Projects Completed" },
-              { number: "5+", label: "Years of Experience" },
-              { number: "100+", label: "Satisfied Customers" },
+              { number: "BBB A+", label: "Accredited Since July 2025" },
+              { number: "5.0 ★", label: "ProsGrade (11 Reviews)" },
+              { number: "WorkSafeBC", label: "Covered & $5M Insured" },
               { number: "100%", label: "Satisfaction Guarantee" },
             ].map((stat, index) => (
               <div

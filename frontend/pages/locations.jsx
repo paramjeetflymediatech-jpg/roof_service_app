@@ -7,7 +7,8 @@ import SeoHead from "@/components/SeoHead";
 import apiClient from "@/lib/apiClient";
 import { HiLocationMarker, HiArrowRight, HiShieldCheck, HiOutlineSparkles, HiSearch, HiX } from "react-icons/hi";
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
+  res?.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
   try {
     // Attempt to load SEO data, services, and dynamic locations
     const [seoResponse, servicesResponse, locationsResponse] = await Promise.all([
@@ -148,9 +149,30 @@ export default function LocationsPage({ seoData, services = [], locations = [] }
               Communities We Serve
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Mainstreet Roofing is a licensed, bonded, and insured roofing company. We deliver durable, high-quality roofing systems to homes and businesses across BC.
+              Mainstreet Roofing Ltd is a licensed, bonded, and WorkSafeBC insured roofing company serving Surrey, Vancouver, and the Lower Mainland.
             </p>
           </div>
+
+          {/* Direct City Pages Hub (Priority #1: link every city page from /locations) */}
+          {locations.length > 0 && (
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 mb-10">
+              <h3 className="text-xl font-bold text-gray-900 font-heading mb-4">
+                Browse Roofing Services by City
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                {locations.map((loc) => (
+                  <Link
+                    key={loc.id || loc.slug}
+                    href={`/locations/${loc.slug}`}
+                    className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 hover:bg-primary-50 hover:border-primary-500 text-gray-800 hover:text-primary-700 font-medium text-sm transition-colors"
+                  >
+                    <HiLocationMarker className="text-accent-600 shrink-0" />
+                    <span className="truncate">{loc.name}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Filters & Search Panel */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-10">

@@ -10,7 +10,8 @@ import { getBlogs } from '@/lib/api/blog';
 import { getSeoData } from '@/lib/api/seo';
 import { getImageUrl } from '@/lib/imageHelper';
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
+    res?.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
     try {
         const [blogsResponse, seoResponse] = await Promise.allSettled([
             getBlogs({ limit: 100 }), // Fetch more items for client-side pagination

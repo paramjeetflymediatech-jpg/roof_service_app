@@ -12,7 +12,8 @@ import { ABOUT_SERVICES, COST_FACTORS, ABOUT_FAQS, COMPANY_INFO } from "@/lib/co
 import Faq from '@/components/Faq';
 import { HiCheckCircle, HiArrowRight } from 'react-icons/hi';
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
+  res?.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
   try {
     const data = await getSeoData('about');
     return {

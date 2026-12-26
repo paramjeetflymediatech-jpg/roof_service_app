@@ -18,7 +18,7 @@ export default function Hero() {
     const slides = [
         { image: banner1, headline: 'Premium Roofing Solutions' },
         { image: banner2, headline: 'Expert Leak Repair' },
-        { image: banner3, headline: 'Best Roofer Contractor' },
+        { image: banner3, headline: 'Trusted Surrey Roofers' },
     ];
 
     // Auto slide
@@ -94,14 +94,15 @@ export default function Hero() {
                     </span>
                 </div>
                 <div className="mb-6">
-                    <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-                        <span className="block mb-3">
-                            Welcome to Mainstreet Roofing LTD
-                        </span>
-                        <span className="block text-amber-300 text-2xl sm:text-3xl md:text-4xl lg:text-5xl min-h-[1.3em] transition-all duration-500">
-                            {slides[currentSlide].headline}
-                        </span>
+                    <p className="text-sm sm:text-base md:text-lg font-semibold uppercase tracking-widest text-amber-200 mb-2">
+                        Mainstreet Roofing Ltd
+                    </p>
+                    <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-3">
+                        Roofing Contractor in Surrey, BC
                     </h1>
+                    <p className="text-amber-300 text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold min-h-[1.3em] transition-all duration-500">
+                        {slides[currentSlide].headline}
+                    </p>
                 </div>
 
                 {/* CTA Button */}

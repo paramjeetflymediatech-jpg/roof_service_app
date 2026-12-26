@@ -7,23 +7,27 @@ import SeoHead from "@/components/SeoHead";
 import { getSeoData } from "@/lib/api/seo";
 import apiClient from "@/lib/apiClient";
 
-// Dynamically import below-the-fold components for optimal mobile Performance & TBT
+// Dynamically import below-the-fold components while keeping SSR enabled for SEO
 const OurProcess = dynamic(() => import("@/components/OurProcess"), { ssr: true });
 const FeaturedProjects = dynamic(() => import("@/components/FeaturedProjects"), { ssr: true });
-const GoogleReviews = dynamic(() => import("@/components/GoogleReviews"), { ssr: false });
+const GoogleReviews = dynamic(() => import("@/components/GoogleReviews"), { ssr: true });
 const Faq = dynamic(() => import("@/components/Faq"), { ssr: true });
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
+  res?.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+
   try {
-    const [seoResponse, servicesResponse] = await Promise.all([
-      getSeoData("home"),
-      apiClient.get("/services?limit=6"), // Fetch top 6 services for home
+    const [seoResponse, servicesResponse, reviewsResponse] = await Promise.all([
+      getSeoData("home").catch(() => null),
+      apiClient.get("/services?limit=6").catch(() => null),
+      apiClient.get("/reviews/public").catch(() => null),
     ]);
 
     return {
       props: {
-        seoData: seoResponse.success ? seoResponse.data : null,
-        services: servicesResponse.data?.items || [],
+        seoData: seoResponse?.success ? seoResponse.data : null,
+        services: servicesResponse?.data?.items || [],
+        reviews: reviewsResponse?.data?.success ? (reviewsResponse.data.reviews || []) : [],
       },
     };
   } catch (error) {
@@ -32,12 +36,13 @@ export async function getServerSideProps() {
       props: {
         seoData: null,
         services: [],
+        reviews: [],
       },
     };
   }
 }
 
-export default function HomePage({ seoData, services }) {
+export default function HomePage({ seoData, services, reviews = [] }) {
   return (
     <Layout>
       <SeoHead pageName="home" initialSeoData={seoData} />
@@ -48,7 +53,7 @@ export default function HomePage({ seoData, services }) {
       <OurProcess />
       <FeaturedProjects />
       <div id="testimonials">
-        <GoogleReviews />
+        <GoogleReviews initialReviews={reviews} />
       </div>
       <Faq />
     </Layout>

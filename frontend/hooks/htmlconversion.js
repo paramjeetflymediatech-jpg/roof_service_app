@@ -14,7 +14,8 @@ const RenderDynamicContent = ({ content }) => {
 
       if (Array.isArray(parsed)) {
         return parsed.map((item, index) => {
-          const Tag = item.tag || "p";
+          const rawTag = (item.tag || "p").toLowerCase();
+          const Tag = rawTag === "h1" ? "h2" : (item.tag || "p");
           const SubHeadingTag = item.subHeadingTag || "div";
           const key = item.id ?? index;
 
@@ -102,12 +103,12 @@ const renderHTML = (html) => {
           />
         );
       }
-      // ✅ Optional: Add styling to headings
+      // Demote embedded body <h1> tags to <h2> so each page retains a single primary <h1>
       if (node.name === "h1") {
         return (
-          <h1 className="text-4xl font-bold my-4">
+          <h2 className="text-3xl md:text-4xl font-bold my-4">
             {domToReact(node.children, options)}
-          </h1>
+          </h2>
         );
       }
 

@@ -5,18 +5,30 @@ import SeoHead from '@/components/SeoHead';
 import { getSeoData } from '@/lib/api/seo';
 
 export async function getServerSideProps() {
+    const productsSeo = {
+        pageTitle: 'Roofing Products & Materials | Mainstreet Roofing Ltd',
+        metaDescription: 'Explore asphalt shingles, metal roofing panels, torch-on membranes, and EPDM materials installed by Mainstreet Roofing Ltd in Surrey, BC.',
+        metaRobots: 'noindex, follow',
+    };
     try {
         const data = await getSeoData('products');
         return {
             props: {
-                seoData: data.success ? data.data : null,
+                seoData: data.success && data.data
+                    ? {
+                        ...productsSeo,
+                        ...data.data,
+                        pageTitle: data.data.pageTitle && data.data.pageTitle !== 'Mainstreet Roofing Ltd' ? data.data.pageTitle : productsSeo.pageTitle,
+                        metaRobots: 'noindex, follow',
+                    }
+                    : productsSeo,
             },
         };
     } catch (error) {
         console.error('Error fetching Products SEO data:', error);
         return {
             props: {
-                seoData: null,
+                seoData: productsSeo,
             },
         };
     }

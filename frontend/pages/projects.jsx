@@ -5,18 +5,30 @@ import SeoHead from '@/components/SeoHead';
 import { getSeoData } from '@/lib/api/seo';
 
 export async function getServerSideProps() {
+    const projectsSeo = {
+        pageTitle: 'Completed Roofing Projects | Mainstreet Roofing Ltd',
+        metaDescription: 'Browse residential and commercial roofing installations and repairs completed by Mainstreet Roofing Ltd across Surrey and the Lower Mainland.',
+        metaRobots: 'noindex, follow',
+    };
     try {
         const data = await getSeoData('projects');
         return {
             props: {
-                seoData: data.success ? data.data : null,
+                seoData: data.success && data.data
+                    ? {
+                        ...projectsSeo,
+                        ...data.data,
+                        pageTitle: data.data.pageTitle && data.data.pageTitle !== 'Mainstreet Roofing Ltd' ? data.data.pageTitle : projectsSeo.pageTitle,
+                        metaRobots: 'noindex, follow',
+                    }
+                    : projectsSeo,
             },
         };
     } catch (error) {
         console.error('Error fetching Projects SEO data:', error);
         return {
             props: {
-                seoData: null,
+                seoData: projectsSeo,
             },
         };
     }
@@ -52,25 +64,25 @@ export default function ProjectsPage({ seoData }) {
             {/* Projects Content */}
             <FeaturedProjects />
 
-            {/* Experience Stats */}
+            {/* Verified Credentials Stats */}
             <section className="py-16 bg-white">
                 <div className="container-custom">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center bg-gray-50 p-12 rounded-3xl">
                         <div>
-                            <div className="text-4xl font-bold text-primary-600 mb-1">1000+</div>
-                            <div className="text-gray-600 font-medium">Roofs Installed</div>
+                            <div className="text-4xl font-bold text-primary-600 mb-1">BBB A+</div>
+                            <div className="text-gray-600 font-medium">Accredited Since July 2025</div>
                         </div>
                         <div>
-                            <div className="text-4xl font-bold text-accent-600 mb-1">500+</div>
-                            <div className="text-gray-600 font-medium">Happy Families</div>
+                            <div className="text-4xl font-bold text-accent-600 mb-1">5.0 ★</div>
+                            <div className="text-gray-600 font-medium">ProsGrade (11 Reviews)</div>
                         </div>
                         <div>
-                            <div className="text-4xl font-bold text-primary-600 mb-1">100+</div>
-                            <div className="text-gray-600 font-medium">Commercial Sites</div>
+                            <div className="text-4xl font-bold text-primary-600 mb-1">$5M</div>
+                            <div className="text-gray-600 font-medium">Liability &amp; WorkSafeBC</div>
                         </div>
                         <div>
-                            <div className="text-4xl font-bold text-accent-600 mb-1">5+</div>
-                            <div className="text-gray-600 font-medium">Years Experience</div>
+                            <div className="text-4xl font-bold text-accent-600 mb-1">10-Yr</div>
+                            <div className="text-gray-600 font-medium">Workmanship Warranty</div>
                         </div>
                     </div>
                 </div>

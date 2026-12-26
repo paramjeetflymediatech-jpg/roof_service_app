@@ -1,12 +1,13 @@
 import { getBlogs } from '@/lib/api/blog';
 import { getServices } from '@/lib/api/service';
 
-const BASE_URL = process.env.NEXT_FRONTEND_BASE_URL;
-console.log(BASE_URL, "url");
+const BASE_URL = (process.env.NEXT_FRONTEND_BASE_URL || 'https://mainstreet-roofing.ca')
+  .replace(/\/+$/, '')
+  .replace('://www.', '://');
 
 export async function GET() {
-  let content = `# Mainstreet Roofing Solutions - Full Content\n\n`;
-  content += `Comprehensive details about our roofing services and insights.\n\n`;
+  let content = `# Mainstreet Roofing Ltd (Surrey, BC) - Full Content\n\n`;
+  content += `Licensed, bonded, and WorkSafeBC covered roofing services across Surrey, Vancouver, and the Lower Mainland, BC.\n\n`;
 
   try {
     const servicesData = await getServices();

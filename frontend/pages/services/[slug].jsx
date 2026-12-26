@@ -9,14 +9,20 @@ import LayoutShell from "@/components/LayoutShell";
 import SeoHead from "@/components/SeoHead";
 import { getSeoData } from "@/lib/api/seo";
 import { getServiceBySlug } from "@/lib/api/service";
+import { getLocations } from "@/lib/api/location";
 import RenderDynamicContent from "@/hooks/htmlconversion";
-import { COMPANY_INFO, SERVICE_SUB_FAQS, TILE_ROOF_FAQS, LEAK_REPAIR_FAQS, EPDM_ROOFING_FAQS, WALL_METAL_FAQS, REROOFING_FAQS, ROOF_INSULATION_FAQS, RAIN_STORM_DAMAGE_FAQS, METAL_GUTTERS_FAQS, TORCH_ON_FAQS, METAL_ROOFING_FAQS, NEW_CONSTRUCTION_FAQS } from "@/lib/constants";
+import { COMPANY_INFO, TRUST_CREDENTIALS, SERVICE_SUB_FAQS, TILE_ROOF_FAQS, LEAK_REPAIR_FAQS, EPDM_ROOFING_FAQS, WALL_METAL_FAQS, REROOFING_FAQS, ROOF_INSULATION_FAQS, RAIN_STORM_DAMAGE_FAQS, METAL_GUTTERS_FAQS, TORCH_ON_FAQS, METAL_ROOFING_FAQS, NEW_CONSTRUCTION_FAQS } from "@/lib/constants";
 import Faq from "@/components/Faq";
 
-export async function getServerSideProps({ params, query }) {
+export async function getServerSideProps({ params, query, res }) {
   const { slug } = params;
   const { slug: _removed, ...queryParams } = query || {};
-  const data = await getServiceBySlug(slug, queryParams);
+  res?.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+
+  const [data, locationsResponse] = await Promise.all([
+    getServiceBySlug(slug, queryParams),
+    getLocations({ limit: 24 }).catch(() => null),
+  ]);
 
   if (!data) {
     return {
@@ -24,8 +30,8 @@ export async function getServerSideProps({ params, query }) {
     };
   }
 
-  // Transform service data to SEO format (if needed, or usage of existing fields)
   const service = data;
+  const locations = locationsResponse?.items || locationsResponse?.data || [];
   // Fetch global SEO data
   const globalSeoResponse = await getSeoData('global').catch(() => null);
   const globalSeo = globalSeoResponse && globalSeoResponse.success && globalSeoResponse.data ? globalSeoResponse.data : {};
@@ -48,12 +54,13 @@ export async function getServerSideProps({ params, query }) {
   return {
     props: {
       service,
+      locations,
       seoData,
     },
   };
 }
 
-export default function ServiceDetail({ service, seoData }) {
+export default function ServiceDetail({ service, locations = [], seoData }) {
   const router = useRouter();
 
   if (router.isFallback) {
@@ -166,20 +173,15 @@ export default function ServiceDetail({ service, seoData }) {
                 {/* Booking Card */}
                 <div className="bg-white rounded-2xl shadow-xl p-6 border border-gray-100">
                   <h3 className="text-xl font-bold mb-2">Book This Service</h3>
-                  <p className="text-gray-600 mb-6 text-sm">
-                    Get a free consultation and quote for your roofing needs.
+                  <p className="text-gray-600 mb-4 text-sm">
+                    Get a free on-site inspection and itemized written quote for your roofing needs in Surrey &amp; Lower Mainland.
                   </p>
 
-                  {service.basePrice && (
-                    <div className="mb-6 pb-6 border-b border-gray-100">
-                      <span className="text-sm text-gray-500">
-                        Starting from
-                      </span>
-                      <div className="text-3xl font-bold text-primary-600">
-                        ${service.basePrice}
-                      </div>
-                    </div>
-                  )}
+                  <div className="mb-6 pb-5 border-b border-gray-100 space-y-1.5 text-xs text-gray-700">
+                    <p className="font-semibold text-primary-700">✓ BBB {TRUST_CREDENTIALS.bbbRating} Accredited (since {TRUST_CREDENTIALS.bbbAccreditedSince})</p>
+                    <p className="font-semibold text-primary-700">✓ {TRUST_CREDENTIALS.worksafeNote}</p>
+                    <p className="font-semibold text-primary-700">✓ {TRUST_CREDENTIALS.warrantySummary}</p>
+                  </div>
 
                   <div className="space-y-3">
                     <Link href="/contact" className="block w-full">
@@ -236,13 +238,13 @@ export default function ServiceDetail({ service, seoData }) {
           'restorations-servicing': { data: SERVICE_SUB_FAQS, title: "Roof Restoration" },
           'tile-slate-roofing': { data: TILE_ROOF_FAQS, title: "Tile & Roof Installation" },
           'leak-repair': { data: LEAK_REPAIR_FAQS, title: "Leak Repair" },
-          'epdm': { data: EPDM_ROOFING_FAQS, title: "EPDM Roofing" },
+          'epdm-roofing': { data: EPDM_ROOFING_FAQS, title: "EPDM Roofing" },
           'wall-metals': { data: WALL_METAL_FAQS, title: "Wall Metal" },
           'reroofs': { data: REROOFING_FAQS, title: "Reroofing" },
           'insulation': { data: ROOF_INSULATION_FAQS, title: "Roof Insulation" },
           'rain-storm-damage': { data: RAIN_STORM_DAMAGE_FAQS, title: "Rain & Storm Damage", },
           'metal-gutters-downspouts': { data: METAL_GUTTERS_FAQS, title: "Metal Gutters", },
-          'torch-on-roofing': { data: TORCH_ON_FAQS, title: "Torch-on Roofing", },
+          'torch-on': { data: TORCH_ON_FAQS, title: "Torch-on Roofing", },
           'metal-roofing': { data: METAL_ROOFING_FAQS, title: "Metal Roofing", },
           'new-construction': { data: NEW_CONSTRUCTION_FAQS, title: "New Construction",  },
         };
@@ -271,6 +273,37 @@ export default function ServiceDetail({ service, seoData }) {
           />
         );
       })()}
+
+      {/* Service Areas Cross-Links */}
+      {locations.length > 0 && !service.location && (
+        <section className="py-12 bg-gray-50 border-t border-gray-200">
+          <div className="container-custom px-4">
+            <h2 className="text-2xl font-bold text-gray-900 font-heading mb-3">
+              {service.name} Service Areas in BC
+            </h2>
+            <p className="text-gray-600 text-sm mb-6">
+              Available across Surrey, Vancouver, and surrounding Lower Mainland communities:
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              {locations.slice(0, 16).map((loc) => (
+                <Link
+                  key={loc.id || loc.slug}
+                  href={`/locations/${loc.slug}`}
+                  className="inline-flex items-center px-3.5 py-2 rounded-lg bg-white border border-gray-200 hover:border-primary-500 hover:text-primary-700 text-sm font-medium text-gray-700 transition-colors"
+                >
+                  {loc.name}, BC
+                </Link>
+              ))}
+              <Link
+                href="/locations"
+                className="inline-flex items-center px-3.5 py-2 rounded-lg bg-primary-50 border border-primary-200 text-primary-700 text-sm font-semibold hover:bg-primary-100 transition-colors"
+              >
+                All Service Locations →
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Navigation Footer */}
 

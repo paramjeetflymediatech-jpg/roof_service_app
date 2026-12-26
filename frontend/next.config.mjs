@@ -48,8 +48,19 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        source: '/locations/:path*',
-        destination: '/',
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'www.mainstreet-roofing.ca',
+          },
+        ],
+        destination: 'https://mainstreet-roofing.ca/:path*',
+        permanent: true,
+      },
+      {
+        source: '/solar',
+        destination: '/services/solar-panels',
         permanent: true,
       },
       {

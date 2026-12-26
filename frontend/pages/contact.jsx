@@ -4,7 +4,8 @@ import QuoteForm from '@/components/QuoteForm';
 import SeoHead from '@/components/SeoHead';
 import { getSeoData } from '@/lib/api/seo';
 
-export async function getServerSideProps() {
+export async function getServerSideProps({ res }) {
+    res?.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
     try {
         const data = await getSeoData('contact');
         return {
@@ -27,7 +28,7 @@ export default function ContactPage({ seoData }) {
         <Layout>
             <SeoHead pageName="contact" initialSeoData={seoData} />
             <div className="min-h-screen">
-                <QuoteForm />
+                <QuoteForm headingAs="h1" />
             </div>
         </Layout>
     );
