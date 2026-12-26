@@ -99,8 +99,11 @@ function normalizeSchemaMarkup(rawSchema) {
         ) {
           updated.openingHours = ["Mo-Fr 08:00-18:00", "Sa 09:00-16:00"];
         }
-        if (Array.isArray(updated.openingHoursSpecification)) {
-          const looks247 = updated.openingHoursSpecification.some(
+        if (updated.openingHoursSpecification) {
+          const specs = Array.isArray(updated.openingHoursSpecification)
+            ? updated.openingHoursSpecification
+            : [updated.openingHoursSpecification];
+          const looks247 = specs.some(
             (spec) =>
               spec?.opens === "00:00" &&
               (spec?.closes === "23:59" || spec?.closes === "24:00")
